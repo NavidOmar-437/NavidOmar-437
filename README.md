@@ -97,8 +97,7 @@ flowchart LR
 
 <div align="center">
 
-<img src="./assets/running-track.svg" alt="Animated runner on a track heading for a sub-2:00 half-marathon" width="100%" />
-
+<img src="./assets/running-track.svg?v=2" alt="Animated runner on a track heading for a sub-2:00 half-marathon" width="100%" />
 <br/><br/>
 
 <picture>
