@@ -1,0 +1,238 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 190" width="800" height="190" role="img" aria-label="Animated runner on an obsidian and emerald telemetry track heading for a sub-2:00 half-marathon">
+  <defs>
+    
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0d1117" />
+      <stop offset="60%" stop-color="#111922" />
+      <stop offset="100%" stop-color="#0d1f22" />
+    </linearGradient>
+
+    <linearGradient id="progressTrail" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.05" />
+      <stop offset="65%" stop-color="#10b981" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="trackSurface" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#161b22" stop-opacity="0.9" />
+      <stop offset="100%" stop-color="#0d1117" stop-opacity="0.95" />
+    </linearGradient>
+
+    <linearGradient id="finishGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.8" />
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.2" />
+    </linearGradient>
+
+    
+    <filter id="emeraldGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+
+    
+    <pattern id="telemetryGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1f2937" stroke-width="0.6" stroke-opacity="0.45" />
+    </pattern>
+
+    <style>
+      .mono {
+        font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+      .title-text {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.4px;
+        fill: #f0f6fc;
+      }
+      .accent-emerald {
+        fill: #10b981;
+      }
+      .accent-sky {
+        fill: #38bdf8;
+      }
+      .accent-amber {
+        fill: #f59e0b;
+      }
+      .meta-text {
+        font-size: 10.5px;
+        font-weight: 500;
+        letter-spacing: 0.8px;
+        fill: #8b949e;
+      }
+      .km-label {
+        font-size: 9.5px;
+        font-weight: 600;
+        letter-spacing: 0.6px;
+        fill: #6e7681;
+      }
+      .track-dash {
+        animation: moveTrack 1.1s linear infinite;
+      }
+      .wind-line-1 {
+        animation: windFlow 1.4s ease-in-out infinite;
+      }
+      .wind-line-2 {
+        animation: windFlow 1.8s ease-in-out infinite 0.5s;
+      }
+      @keyframes moveTrack {
+        from { stroke-dashoffset: 0; }
+        to { stroke-dashoffset: 32; }
+      }
+      @keyframes windFlow {
+        0% { transform: translateX(12px); opacity: 0; }
+        40% { opacity: 0.75; }
+        100% { transform: translateX(-28px); opacity: 0; }
+      }
+    </style>
+  </defs>
+
+  
+  <rect x="1" y="1" width="798" height="188" rx="12" fill="url(#bgGrad)" stroke="#30363d" stroke-width="1.2" />
+  <rect x="1" y="1" width="798" height="188" rx="12" fill="url(#telemetryGrid)" />
+
+  
+  <g transform="translate(24, 28)">
+    
+    <circle cx="6" cy="-4" r="4" fill="#10b981" filter="url(#emeraldGlow)">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2s" repeatCount="indefinite" />
+    </circle>
+    <text x="18" y="0" class="mono title-text">
+      ENDURANCE TELEMETRY <tspan class="accent-emerald">//</tspan> SUB-2:00 HALF-MARATHON
+    </text>
+
+    
+    <text x="752" y="0" text-anchor="end" class="mono meta-text">
+      GOAL <tspan class="accent-emerald" font-weight="700">&lt;02:00:00</tspan>
+      <tspan fill="#30363d"> | </tspan>
+      PACE <tspan class="accent-sky" font-weight="700">05:40/KM</tspan>
+      <tspan fill="#30363d"> | </tspan>
+      DIST <tspan class="accent-amber" font-weight="700">21.1 KM</tspan>
+    </text>
+  </g>
+
+  
+  <line x1="24" y1="42" x2="776" y2="42" stroke="#21262d" stroke-width="1" />
+
+  
+  <rect x="24" y="64" width="752" height="72" rx="8" fill="url(#trackSurface)" stroke="#21262d" stroke-width="1" />
+
+  
+  <line x1="44" y1="86" x2="742" y2="86" stroke="#21262d" stroke-width="1" />
+  <line x1="44" y1="126" x2="742" y2="126" stroke="#30363d" stroke-width="1.5" />
+
+  
+  <line x1="44" y1="106" x2="742" y2="106" stroke="#26323d" stroke-width="1.5" stroke-dasharray="16 16" class="track-dash" />
+
+  
+  <g transform="translate(0, 148)">
+    
+    <line x1="56" y1="-22" x2="56" y2="-14" stroke="#30363d" stroke-width="1.5" />
+    <text x="56" y="0" text-anchor="middle" class="mono km-label">0.0K</text>
+
+    
+    <line x1="218" y1="-22" x2="218" y2="-14" stroke="#30363d" stroke-width="1.5" />
+    <text x="218" y="0" text-anchor="middle" class="mono km-label">5.0K</text>
+
+    
+    <line x1="380" y1="-22" x2="380" y2="-14" stroke="#30363d" stroke-width="1.5" />
+    <text x="380" y="0" text-anchor="middle" class="mono km-label">10.0K</text>
+
+    
+    <line x1="542" y1="-22" x2="542" y2="-14" stroke="#10b981" stroke-width="1.5" />
+    <text x="542" y="0" text-anchor="middle" class="mono km-label" style="fill: #10b981;">15.0K</text>
+
+    
+    <line x1="734" y1="-22" x2="734" y2="-14" stroke="#f59e0b" stroke-width="1.5" />
+    <text x="734" y="0" text-anchor="middle" class="mono km-label" style="fill: #f59e0b;">21.1K</text>
+  </g>
+
+  
+  <g transform="translate(734, 68)">
+    <line x1="0" y1="0" x2="0" y2="58" stroke="url(#finishGlow)" stroke-width="2" stroke-dasharray="4 3" />
+    <polygon points="0,2 14,7 0,12" fill="#f59e0b">
+      <animate attributeName="opacity" values="1;0.55;1" dur="1.6s" repeatCount="indefinite" />
+    </polygon>
+  </g>
+
+  
+  <rect x="56" y="123" width="512" height="4" rx="2" fill="url(#progressTrail)" filter="url(#emeraldGlow)">
+    <animate attributeName="width" values="505;520;505" dur="5s" repeatCount="indefinite" />
+  </rect>
+
+  
+  <g transform="translate(568, 122)">
+    
+    <g>
+      <animateTransform attributeName="transform" type="translate" values="-7,0; 8,0; -7,0" dur="5s" repeatCount="indefinite" />
+
+      
+      <line x1="-26" y1="-26" x2="-44" y2="-26" stroke="#10b981" stroke-width="1.5" stroke-linecap="round" class="wind-line-1" />
+      <line x1="-22" y1="-14" x2="-38" y2="-14" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round" class="wind-line-2" />
+
+      
+      <ellipse cx="0" cy="3" rx="11" ry="2.2" fill="#10b981" opacity="0.3">
+        <animate attributeName="rx" values="11;7;11;7;11" dur="0.72s" repeatCount="indefinite" />
+        <animate attributeName="opacity" values="0.35;0.15;0.35;0.15;0.35" dur="0.72s" repeatCount="indefinite" />
+      </ellipse>
+
+      
+      <g>
+        <animateTransform attributeName="transform" type="translate" values="0,0; 0,-3.5; 0,0; 0,-3.5; 0,0" dur="0.72s" repeatCount="indefinite" />
+
+        
+        <g transform="translate(2, -23)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="38; -38; 38" dur="0.72s" repeatCount="indefinite" />
+            <path d="M 0,0 L -3,8 L 3,12" fill="none" stroke="#059669" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+
+        
+        <g transform="translate(-1, -13)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="-36; 38; -36" dur="0.72s" repeatCount="indefinite" />
+            <path d="M 0,0 L 3,8 L -3,14" fill="none" stroke="#059669" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+
+        
+        <line x1="-1" y1="-13" x2="3.5" y2="-25" stroke="#10b981" stroke-width="4.5" stroke-linecap="round" filter="url(#emeraldGlow)" />
+
+        
+        <circle cx="5.5" cy="-31" r="4" fill="#f0f6fc" />
+
+        
+        <g transform="translate(-1, -13)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="38; -36; 38" dur="0.72s" repeatCount="indefinite" />
+            <path d="M 0,0 L 4,7.5 L -1,14" fill="none" stroke="#34d399" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+
+        
+        <g transform="translate(2, -23)">
+          <g>
+            <animateTransform attributeName="transform" type="rotate" values="-38; 38; -38" dur="0.72s" repeatCount="indefinite" />
+            <path d="M 0,0 L -2,8 L 4,11" fill="none" stroke="#f0f6fc" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+
+  
+  <g transform="translate(24, 173)">
+    <text x="0" y="0" class="mono meta-text">
+      <tspan class="accent-emerald">●</tspan> 52-WEEK PROGRESSION BLOCK
+    </text>
+    <text x="400" y="0" text-anchor="middle" class="mono meta-text">
+      AEROBIC BASE • TEMPO • LONG RUN
+    </text>
+    <text x="752" y="0" text-anchor="end" class="mono meta-text">
+      STATUS: <tspan class="accent-emerald" font-weight="700">ON PACE</tspan>
+    </text>
+  </g>
+</svg>
