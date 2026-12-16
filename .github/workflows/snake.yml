@@ -1,14 +1,9 @@
 name: Generate Snake Animation
 
 on:
-  # Menjalankan animasi otomatis setiap hari pukul 00:00 UTC (07:00 WIB)
   schedule:
     - cron: "0 0 * * *"
-
-  # Memungkinkan tombol "Run workflow" manual di tab GitHub Actions
   workflow_dispatch:
-
-  # Otomatis berjalan setiap kali ada push ke branch main atau master
   push:
     branches:
       - main
@@ -19,12 +14,8 @@ permissions:
 
 jobs:
   generate:
-    name: Build Contribution Snake SVG
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-
     steps:
-      # 1. Membuat file SVG animasi versi Light & Dark mode
       - name: Generate github-contribution-grid-snake.svg
         uses: Platane/snk/svg-only@v3
         with:
@@ -33,7 +24,6 @@ jobs:
             dist/github-contribution-grid-snake.svg
             dist/github-contribution-grid-snake-dark.svg?palette=github-dark
 
-      # 2. Mengirim hasil SVG ke branch 'output'
       - name: Push SVG to output branch
         uses: crazy-max/ghaction-github-pages@v4
         with:
