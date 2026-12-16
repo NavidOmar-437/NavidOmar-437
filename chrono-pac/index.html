@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CHRONO-PAC // Temporal Arcade Engine</title>
+  <style>
+    :root {
+      --bg-void: #070a0f;
+      --bg-panel: #0d1117;
+      --border-glow: #1f2937;
+      --neon-green: #00e676;
+      --neon-cyan: #00e5ff;
+      --neon-amber: #ffca28;
+      --neon-pink: #ff3b5c;
+      --text-main: #e6edf3;
+      --text-dim: #7d8590;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #101926 0%, var(--bg-void) 70%);
+      color: var(--text-main);
+      font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 620px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Top Header & Telemetry HUD */
+    .hud-header {
+      background: rgba(13, 17, 23, 0.9);
+      border: 1px solid #1e2d3d;
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 24px rgba(0, 229, 255, 0.08);
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      letter-spacing: 2px;
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand span {
+      font-size: 0.68rem;
+      color: var(--text-dim);
+    }
+
+    .stats-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .stat-box {
+      text-align: right;
+    }
+
+    .stat-label {
+      font-size: 0.62rem;
+      color: var(--text-dim);
+      letter-spacing: 1px;
+    }
+
+    .stat-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-val.green { color: var(--neon-green); }
+    .stat-val.cyan { color: var(--neon-cyan); }
+
+    .btn-icon {
+      background: #161b22;
+      border: 1px solid #30363d;
+      color: var(--text-main);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--neon-cyan);
+      color: var(--neon-cyan);
+    }
+
+    /* Temporal & Mutation Telemetry Bars */
+    .bars-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .meter-card {
+      background: rgba(13, 17, 23, 0.85);
+      border: 1px solid #1e2d3d;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      margin-bottom: 5px;
+      color: var(--text-dim);
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 7px;
+      background: #161b22;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 99px;
+      transition: width 0.08s linear;
+    }
+
+    .fill-chrono {
+      background: linear-gradient(90deg, #00b0ff, var(--neon-cyan));
+      box-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+    }
+
+    .fill-maze {
+      background: linear-gradient(90deg, var(--neon-green), var(--neon-amber));
+      box-shadow: 0 0 10px rgba(0, 230, 118, 0.4);
+    }
+
+    /* Canvas Container */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--bg-panel);
+      border: 1.5px solid #1f3347;
+      border-radius: 14px;
+      overflow: hidden;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.65), inset 0 0 30px rgba(0, 229, 255, 0.05);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 10, 15, 0.88);
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      font-size: 1.65rem;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+      color: var(--neon-cyan);
+    }
+
+    .overlay p {
+      font-size: 0.82rem;
+      color: #b1bac4;
+      max-width: 440px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+      max-width: 480px;
+    }
+
+    .pill {
+      font-size: 0.7rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #131b26;
+      border: 1px solid #26384d;
+      color: var(--neon-green);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--neon-green), var(--neon-cyan));
+      color: #05080c;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 26px;
+      cursor: pointer;
+      box-shadow: 0 0 20px rgba(0, 230, 118, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 28px rgba(0, 229, 255, 0.65);
+    }
+
+    /* Footer Controls & Mobile D-Pad */
+    .controls-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      padding: 0 4px;
+    }
+
+    .kbd {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      padding: 2px 6px;
+      color: var(--text-main);
+      font-size: 0.68rem;
+    }
+
+    .touch-controls {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .dpad {
+      display: grid;
+      grid-template-columns: repeat(3, 46px);
+      grid-template-rows: repeat(2, 46px);
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .pad-btn {
+      background: #131922;
+      border: 1px solid #283545;
+      color: var(--text-main);
+      border-radius: 10px;
+      font-size: 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .pad-btn:active {
+      background: #1f2d3d;
+      border-color: var(--neon-cyan);
+    }
+
+    .rewind-touch-btn {
+      background: linear-gradient(135deg, rgba(0, 176, 255, 0.2), rgba(0, 229, 255, 0.35));
+      border: 1.5px solid var(--neon-cyan);
+      color: var(--neon-cyan);
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      touch-action: manipulation;
+    }
+
+    .rewind-touch-btn:active {
+      background: var(--neon-cyan);
+      color: #05080c;
+    }
+
+    @media (max-width: 640px) {
+      .touch-controls {
+        display: grid;
+      }
+      .desktop-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-header">
+      <div class="brand">
+        <h1>CHRONO-PAC</h1>
+        <span>TEMPORAL ECHO & BFS MAZE ENGINE</span>
+      </div>
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-label">SCORE</div>
+          <div class="stat-val green" id="scoreEl">0000</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">STAGE</div>
+          <div class="stat-val cyan" id="levelEl">1</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">LIVES</div>
+          <div class="stat-val" id="livesEl">3</div>
+        </div>
+        <button class="btn-icon" id="muteBtn" title="Toggle Synth Audio">🔊 SFX</button>
+      </div>
+    </header>
+
+    <!-- Telemetry Bars -->
+    <div class="bars-grid">
+      <div class="meter-card">
+        <div class="meter-top">
+          <span>⏳ CHRONO ENERGY (HOLD SPACE)</span>
+          <span id="chronoText">100%</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill fill-chrono" id="chronoBar"></div>
+        </div>
+      </div>
+      <div class="meter-card">
+        <div class="meter-top">
+          <span>🧬 MAZE MUTATION (BFS VERIFIED)</span>
+          <span id="mazeTimerText">15.0s</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill fill-maze" id="mazeBar"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Game Canvas -->
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="588" height="588"></canvas>
+
+      <!-- Start / Game Over Overlay -->
+      <div class="overlay" id="overlayScreen">
+        <h2 id="overlayTitle">CHRONO-PAC</h2>
+        <p id="overlayDesc">
+          Outsmart adaptive flanking AI inside a living procedural maze. Hold <strong>SPACE</strong> to rewind up to 5 seconds—your past timeline spawns as an autonomous <strong>Temporal Echo</strong> clone that collects pellets and decoys enemies!
+        </p>
+        <div class="feature-pills">
+          <span class="pill">⏳ 5s Time-Rewind Clone</span>
+          <span class="pill">🧬 15s BFS Self-Mutating Maze</span>
+          <span class="pill">🧠 Heatmap Flanking AI</span>
+          <span class="pill">🔊 Web Audio Synth</span>
+        </div>
+        <button class="btn-primary" id="startBtn">INITIALIZE ENGINE</button>
+      </div>
+    </div>
+
+    <!-- Controls Legend -->
+    <div class="controls-bar">
+      <div class="desktop-hint">
+        Move: <span class="kbd">WASD</span> / <span class="kbd">Arrows</span>  | 
+        Time-Rewind & Spawn Echo: Hold <span class="kbd">SPACE</span>  | 
+        Pause: <span class="kbd">P</span>
+      </div>
+      <div id="aiStatusText" style="color: #00e5ff;">AI: FLANKING ACTIVE</div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div class="touch-controls">
+      <div class="dpad">
+        <div></div>
+        <button class="pad-btn" data-dir="UP">▲</button>
+        <div></div>
+        <button class="pad-btn" data-dir="LEFT">◀</button>
+        <button class="pad-btn" data-dir="DOWN">▼</button>
+        <button class="pad-btn" data-dir="RIGHT">▶</button>
+      </div>
+      <button class="rewind-touch-btn" id="touchRewindBtn">⏳ HOLD REWIND<br><small style="font-weight:400;font-size:0.65rem;">SPAWN ECHO CLONE</small></button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. ZERO-ASSET WEB AUDIO SYNTHESIZER
+     * =========================================================================
+     */
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.chompToggle = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freqStart, freqEnd, duration, type = 'sine', volume = 0.08) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freqStart, now);
+        if (freqEnd !== freqStart) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, freqEnd), now + duration);
+        }
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      chomp(isEcho = false) {
+        this.chompToggle = !this.chompToggle;
+        const base = isEcho ? 520 : 320;
+        const f1 = this.chompToggle ? base : base * 1.25;
+        const f2 = this.chompToggle ? base * 1.35 : base * 0.95;
+        this.playTone(f1, f2, 0.07, 'triangle', isEcho ? 0.04 : 0.07);
+      }
+
+      powerUp() {
+        [440, 554, 659, 880].forEach((f, idx) => {
+          setTimeout(() => this.playTone(f, f * 1.15, 0.12, 'sawtooth', 0.07), idx * 55);
+        });
+      }
+
+      rewindTick() {
+        this.playTone(720, 260, 0.06, 'sine', 0.05);
+      }
+
+      echoSpawn() {
+        this.playTone(330, 990, 0.28, 'sine', 0.11);
+        setTimeout(() => this.playTone(660, 1320, 0.25, 'triangle', 0.08), 80);
+      }
+
+      mazeMutate() {
+        this.playTone(130, 55, 0.42, 'sawtooth', 0.11);
+        setTimeout(() => this.playTone(220, 440, 0.25, 'sine', 0.07), 120);
+      }
+
+      eatGhost() {
+        this.playTone(300, 1200, 0.26, 'square', 0.09);
+      }
+
+      loseLife() {
+        this.playTone(480, 90, 0.55, 'sawtooth', 0.12);
+      }
+
+      stageClear() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => this.playTone(f, f, 0.16, 'triangle', 0.09), i * 95);
+        });
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 2. CORE CONSTANTS & BASE MAZE TEMPLATE (21x21)
+     *    0 = Empty | 1 = Wall | 2 = Pellet | 3 = Chrono Power Core
+     * =========================================================================
+     */
+    const GRID_SIZE = 21;
+    const TILE_PX = 28; // 21 * 28 = 588px
+    const MUTATION_INTERVAL = 15.0; // seconds
+    const MAX_HISTORY_FRAMES = 300; // 5 seconds @ 60fps
+
+    const DIRS = {
+      NONE:  { x: 0,  y: 0,  name: 'NONE' },
+      UP:    { x: 0,  y: -1, name: 'UP' },
+      DOWN:  { x: 0,  y: 1,  name: 'DOWN' },
+      LEFT:  { x: -1, y: 0,  name: 'LEFT' },
+      RIGHT: { x: 1,  y: 0,  name: 'RIGHT' }
+    };
+
+    const OPPOSITE_DIR = {
+      UP: 'DOWN',
+      DOWN: 'UP',
+      LEFT: 'RIGHT',
+      RIGHT: 'LEFT',
+      NONE: 'NONE'
+    };
+
+    const BASE_MAP = [
+      "111111111111111111111",
+      "132222222212222222231",
+      "121112111212111211121",
+      "122222222222222222221",
+      "121112121111121211121",
+      "122222122212221222221",
+      "111112111212111211111",
+      "111112122222221211111",
+      "111112121101121211111",
+      "111112221000122211111",
+      "022222121000121222220",
+      "111112121111121211111",
+      "111112122222221211111",
+      "111112121111121211111",
+      "122222222212222222221",
+      "121112111202111211121",
+      "132212222222222212231",
+      "111212121111121212111",
+      "122222122212221222221",
+      "122211111222111112221",
+      "111111111111111111111"
+    ];
+
+    /**
+     * =========================================================================
+     * 3. MAIN GAME ENGINE
+     * =========================================================================
+     */
+    class ChronoPacGame {
+      constructor() {
+        this.canvas = document.getElementById('gameCanvas');
+        this.ctx = this.canvas.getContext('2d');
+        this.sound = new SoundEngine();
+
+        // UI Elements
+        this.scoreEl = document.getElementById('scoreEl');
+        this.levelEl = document.getElementById('levelEl');
+        this.livesEl = document.getElementById('livesEl');
+        this.chronoBar = document.getElementById('chronoBar');
+        this.chronoText = document.getElementById('chronoText');
+        this.mazeBar = document.getElementById('mazeBar');
+        this.mazeTimerText = document.getElementById('mazeTimerText');
+        this.overlay = document.getElementById('overlayScreen');
+        this.overlayTitle = document.getElementById('overlayTitle');
+        this.overlayDesc = document.getElementById('overlayDesc');
+        this.startBtn = document.getElementById('startBtn');
+        this.aiStatusText = document.getElementById('aiStatusText');
+
+        // Game State
+        this.state = 'MENU'; // MENU, PLAYING, PAUSED, GAMEOVER
+        this.score = 0;
+        this.level = 1;
+        this.lives = 3;
+        this.grid = [];
+        this.heatmap = [];
+        this.mutatedHighlights = []; // { r, c, alpha }
+        this.particles = [];
+        this.floatingTexts = [];
+
+        // Timers & Counters
+        this.mutationTimer = MUTATION_INTERVAL;
+        this.frightenedTimer = 0;
+        this.ghostCombo = 0;
+        this.globalTime = 0;
+
+        // Player & Temporal Echo
+        this.player = null;
+        this.history = [];
+        this.rewindBuffer = [];
+        this.isRewinding = false;
+        this.rewindHeld = false;
+        this.chronoEnergy = 100;
+        this.echo = null; // Active time-clone
+
+        // Ghosts
+        this.ghosts = [];
+
+        this.bindInputs();
+        this.resetLevel(true);
+        this.lastFrameTime = performance.now();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+
+      bindInputs() {
+        window.addEventListener('keydown', (e) => {
+          if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+            e.preventDefault();
+          }
+
+          if (e.code === 'KeyP' && this.state === 'PLAYING') {
+            this.state = 'PAUSED';
+            return;
+          } else if (e.code === 'KeyP' && this.state === 'PAUSED') {
+            this.state = 'PLAYING';
+            return;
+          }
+
+          if (e.code === 'ArrowUp' || e.code === 'KeyW') this.setNextDir('UP');
+          if (e.code === 'ArrowDown' || e.code === 'KeyS') this.setNextDir('DOWN');
+          if (e.code === 'ArrowLeft' || e.code === 'KeyA') this.setNextDir('LEFT');
+          if (e.code === 'ArrowRight' || e.code === 'KeyD') this.setNextDir('RIGHT');
+
+          if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            this.rewindHeld = true;
+          }
+        });
+
+        window.addEventListener('keyup', (e) => {
+          if (e.code === 'Space' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+            this.releaseRewind();
+          }
+        });
+
+        // Mobile Touch Controls
+        document.querySelectorAll('.pad-btn').forEach((btn) => {
+          btn.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            this.setNextDir(btn.dataset.dir);
+          });
+        });
+
+        const touchRewind = document.getElementById('touchRewindBtn');
+        touchRewind.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          this.rewindHeld = true;
+        });
+        touchRewind.addEventListener('pointerup', (e) => {
+          e.preventDefault();
+          this.releaseRewind();
+        });
+        touchRewind.addEventListener('pointerleave', () => {
+          if (this.rewindHeld) this.releaseRewind();
+        });
+
+        // Start / Restart Button
+        this.startBtn.addEventListener('click', () => {
+          this.sound.init();
+          if (this.state === 'GAMEOVER') {
+            this.score = 0;
+            this.level = 1;
+            this.lives = 3;
+            this.resetLevel(true);
+          }
+          this.overlay.classList.add('hidden');
+          this.state = 'PLAYING';
+        });
+
+        // Mute Button
+        const muteBtn = document.getElementById('muteBtn');
+        muteBtn.addEventListener('click', () => {
+          this.sound.init();
+          this.sound.muted = !this.sound.muted;
+          muteBtn.textContent = this.sound.muted ? '🔇 MUTE' : '🔊 SFX';
+        });
+      }
+
+      setNextDir(dirName) {
+        if (this.player) {
+          this.player.nextDir = dirName;
+        }
+      }
+
+      resetLevel(rebuildMap) {
+        if (rebuildMap) {
+          this.grid = BASE_MAP.map((row) => row.split('').map(Number));
+          this.heatmap = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(0));
+          this.mutatedHighlights = [];
+          this.mutationTimer = MUTATION_INTERVAL;
+        }
+
+        this.resetEntities();
+        this.updateHUD();
+      }
+
+      resetEntities() {
+        this.player = {
+          x: 10.5,
+          y: 15.5,
+          dir: 'NONE',
+          nextDir: 'NONE',
+          speed: 5.6 + Math.min(1.4, (this.level - 1) * 0.25),
+          mouthPhase: 0
+        };
+
+        this.history = [];
+        this.rewindBuffer = [];
+        this.isRewinding = false;
+        this.rewindHeld = false;
+        this.echo = null;
+        this.frightenedTimer = 0;
+        this.ghostCombo = 0;
+
+        const baseGhostSpeed = 4.6 + Math.min(1.6, (this.level - 1) * 0.3);
+
+        this.ghosts = [
+          {
+            id: 'APEX',
+            role: 'HUNTER',
+            color: '#ff3b5c',
+            x: 10.5,
+            y: 8.5,
+            dir: 'LEFT',
+            speed: baseGhostSpeed,
+            inHouse: false,
+            stunTimer: 0
+          },
+          {
+            id: 'VECTOR',
+            role: 'AMBUSHER',
+            color: '#b388ff',
+            x: 9.5,
+            y: 9.5,
+            dir: 'UP',
+            speed: baseGhostSpeed * 0.97,
+            inHouse: true,
+            releaseDelay: 1.5,
+            stunTimer: 0
+          },
+          {
+            id: 'FLANKER',
+            role: 'HEATMAP',
+            color: '#ffca28',
+            x: 10.5,
+            y: 9.5,
+            dir: 'UP',
+            speed: baseGhostSpeed * 0.95,
+            inHouse: true,
+            releaseDelay: 3.5,
+            stunTimer: 0
+          },
+          {
+            id: 'GLITCH',
+            role: 'PINCER',
+            color: '#ff4081',
+            x: 11.5,
+            y: 9.5,
+            dir: 'UP',
+            speed: baseGhostSpeed * 0.93,
+            inHouse: true,
+            releaseDelay: 5.5,
+            stunTimer: 0
+          }
+        ];
+      }
+
+      /**
+       * =======================================================================
+       * 4. BFS-VERIFIED SELF-MUTATING MAZE ENGINE
+       * =======================================================================
+       */
+      mutateMaze() {
+        let mutationsApplied = 0;
+        const targetMutations = 3;
+
+        for (let attempt = 0; attempt < 45 && mutationsApplied < targetMutations; attempt++) {
+          // Pick one random internal wall and one random internal empty/pellet floor
+          const r1 = 2 + Math.floor(Math.random() * (GRID_SIZE - 4));
+          const c1 = 2 + Math.floor(Math.random() * (GRID_SIZE - 4));
+          const r2 = 2 + Math.floor(Math.random() * (GRID_SIZE - 4));
+          const c2 = 2 + Math.floor(Math.random() * (GRID_SIZE - 4));
+
+          if (this.isProtectedZone(r1, c1) || this.isProtectedZone(r2, c2)) continue;
+          if (this.grid[r1][c1] !== 1) continue; // Want r1,c1 to be a Wall -> Floor
+          if (this.grid[r2][c2] !== 0) continue; // Want r2,c2 to be Empty Floor -> Wall (preserves pellets!)
+
+          // Temporarily apply swap
+          this.grid[r1][c1] = 0;
+          this.grid[r2][c2] = 1;
+
+          if (this.validateMazeBFS()) {
+            mutationsApplied++;
+            this.mutatedHighlights.push({ r: r1, c: c1, alpha: 1.0, type: 'OPEN' });
+            this.mutatedHighlights.push({ r: r2, c: c2, alpha: 1.0, type: 'WALL' });
+            this.spawnParticles(c1 + 0.5, r1 + 0.5, '#00e676', 10);
+            this.spawnParticles(c2 + 0.5, r2 + 0.5, '#00e5ff', 10);
+          } else {
+            // Revert if BFS detects disconnected pocket or dead-end
+            this.grid[r1][c1] = 1;
+            this.grid[r2][c2] = 0;
+          }
+        }
+
+        if (mutationsApplied > 0) {
+          this.sound.mazeMutate();
+          this.addFloatingText(this.player.x, this.player.y - 0.6, 'MAZE MUTATED!', '#00e676');
+        }
+      }
+
+      isProtectedZone(r, c) {
+        // Protect Ghost House & immediate exit corridor
+        if (r >= 7 && r <= 11 && c >= 7 && c <= 13) return true;
+        // Protect warp tunnel row edges
+        if (r === 10 && (c <= 2 || c >= GRID_SIZE - 3)) return true;
+
+        // Protect tiles near Player
+        if (Math.hypot(c + 0.5 - this.player.x, r + 0.5 - this.player.y) < 1.8) return true;
+
+        // Protect tiles near Ghosts
+        for (const g of this.ghosts) {
+          if (Math.hypot(c + 0.5 - g.x, r + 0.5 - g.y) < 1.6) return true;
+        }
+        return false;
+      }
+
+      validateMazeBFS() {
+        const startR = Math.floor(this.player.y);
+        const startC = Math.floor(this.player.x);
+        if (this.grid[startR][startC] === 1) return false;
+
+        const visited = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(false));
+        const queue = [[startR, startC]];
+        visited[startR][startC] = true;
+
+        let totalWalkable = 0;
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (this.grid[r][c] !== 1) {
+              totalWalkable++;
+              // Ensure no single-exit dead-ends outside ghost house
+              const isGhostHouse = r >= 9 && r <= 10 && c >= 9 && c <= 11;
+              if (!isGhostHouse) {
+                let openNeighbors = 0;
+                for (const d of [DIRS.UP, DIRS.DOWN, DIRS.LEFT, DIRS.RIGHT]) {
+                  const nr = r + d.y;
+                  const nc = (c + d.x + GRID_SIZE) % GRID_SIZE;
+                  if (nr >= 0 && nr < GRID_SIZE && this.grid[nr][nc] !== 1) {
+                    openNeighbors++;
+                  }
+                }
+                if (openNeighbors < 2) return false;
+              }
+            }
+          }
+        }
+
+        let reachable = 0;
+        while (queue.length > 0) {
+          const [r, c] = queue.shift();
+          reachable++;
+          for (const d of [DIRS.UP, DIRS.DOWN, DIRS.LEFT, DIRS.RIGHT]) {
+            const nr = r + d.y;
+            const nc = (c + d.x + GRID_SIZE) % GRID_SIZE;
+            if (nr >= 0 && nr < GRID_SIZE && !visited[nr][nc] && this.grid[nr][nc] !== 1) {
+              visited[nr][nc] = true;
+              queue.push([nr, nc]);
+            }
+          }
+        }
+
+        return reachable === totalWalkable;
+      }
+
+      /**
+       * =======================================================================
+       * 5. TEMPORAL ECHO REWIND & CLONE SPAWNER
+       * =======================================================================
+       */
+      releaseRewind() {
+        if (!this.rewindHeld) return;
+        this.rewindHeld = false;
+
+        if (this.isRewinding) {
+          this.isRewinding = false;
+          if (this.rewindBuffer.length >= 25) {
+            // Reverse buffer so Echo replays forward in time!
+            const clonePath = this.rewindBuffer.slice().reverse();
+            this.echo = {
+              path: clonePath,
+              index: 0,
+              x: clonePath[0].x,
+              y: clonePath[0].y,
+              dir: clonePath[0].dir,
+              mouthPhase: 0
+            };
+            this.sound.echoSpawn();
+            this.spawnParticles(this.echo.x, this.echo.y, '#00e5ff', 22);
+            this.addFloatingText(this.echo.x, this.echo.y - 0.5, 'ECHO DEPLOYED!', '#00e5ff');
+          }
+          this.rewindBuffer = [];
+        }
+      }
+
+      /**
+       * =======================================================================
+       * 6. ADAPTIVE FLANKING GHOST AI
+       * =======================================================================
+       */
+      chooseGhostDirection(ghost) {
+        const r = Math.floor(ghost.y);
+        const c = Math.floor(ghost.x);
+
+        // Ghost House exit logic
+        if (ghost.inHouse) {
+          if (c < 10) return 'RIGHT';
+          if (c > 10) return 'LEFT';
+          if (r > 7) return 'UP';
+          ghost.inHouse = false;
+        }
+
+        const possibleDirs = ['UP', 'LEFT', 'DOWN', 'RIGHT'].filter((dName) => {
+          if (dName === OPPOSITE_DIR[ghost.dir]) return false;
+          const d = DIRS[dName];
+          const nr = r + d.y;
+          const nc = (c + d.x + GRID_SIZE) % GRID_SIZE;
+          if (nr < 0 || nr >= GRID_SIZE) return false;
+          // Prevent re-entering ghost house gate from outside
+          if (nr === 8 && nc === 10 && ghost.dir === 'DOWN') return false;
+          return this.grid[nr][nc] !== 1;
+        });
+
+        if (possibleDirs.length === 0) {
+          return OPPOSITE_DIR[ghost.dir];
+        }
+        if (possibleDirs.length === 1) {
+          return possibleDirs[0];
+        }
+
+        // Frightened mode: maximize distance from Player
+        if (this.frightenedTimer > 0) {
+          let bestDir = possibleDirs[0];
+          let maxDist = -1;
+          for (const dName of possibleDirs) {
+            const d = DIRS[dName];
+            const dist = Math.hypot(c + d.x + 0.5 - this.player.x, r + d.y + 0.5 - this.player.y);
+            if (dist > maxDist) {
+              maxDist = dist;
+              bestDir = dName;
+            }
+          }
+          return bestDir;
+        }
+
+        // Determine primary target (Echo acts as a high-priority decoy if closer!)
+        let targetX = this.player.x;
+        let targetY = this.player.y;
+        let targetDir = DIRS[this.player.dir] || DIRS.NONE;
+
+        if (this.echo) {
+          const dPlayer = Math.hypot(ghost.x - this.player.x, ghost.y - this.player.y);
+          const dEcho = Math.hypot(ghost.x - this.echo.x, ghost.y - this.echo.y);
+          if (dEcho < dPlayer * 1.15) {
+            targetX = this.echo.x;
+            targetY = this.echo.y;
+            targetDir = DIRS[this.echo.dir] || DIRS.NONE;
+          }
+        }
+
+        // Role-specific flanking coordinates
+        if (ghost.role === 'AMBUSHER') {
+          targetX += targetDir.x * 4;
+          targetY += targetDir.y * 4;
+        } else if (ghost.role === 'HEATMAP') {
+          // Scan 3-tile radius around player for highest escape-frequency tile
+          let bestHeat = -1;
+          const pr = Math.floor(targetY);
+          const pc = Math.floor(targetX);
+          for (let dr = -3; dr <= 3; dr++) {
+            for (let dc = -3; dc <= 3; dc++) {
+              const hr = pr + dr;
+              const hc = (pc + dc + GRID_SIZE) % GRID_SIZE;
+              if (hr > 0 && hr < GRID_SIZE - 1 && this.grid[hr][hc] !== 1) {
+                if (this.heatmap[hr][hc] > bestHeat) {
+                  bestHeat = this.heatmap[hr][hc];
+                  targetX = hc + 0.5;
+                  targetY = hr + 0.5;
+                }
+              }
+            }
+          }
+        } else if (ghost.role === 'PINCER') {
+          // Mirror position relative to APEX hunter to form a pincer trap
+          const apex = this.ghosts[0];
+          targetX = targetX + (targetX - apex.x) * 0.75;
+          targetY = targetY + (targetY - apex.y) * 0.75;
+        }
+
+        let bestDir = possibleDirs[0];
+        let minDist = Infinity;
+        for (const dName of possibleDirs) {
+          const d = DIRS[dName];
+          const nx = c + d.x + 0.5;
+          const ny = r + d.y + 0.5;
+          const dist = Math.hypot(nx - targetX, ny - targetY);
+          if (dist < minDist) {
+            minDist = dist;
+            bestDir = dName;
+          }
+        }
+        return bestDir;
+      }
+
+      /**
+       * =======================================================================
+       * 7. FRAME UPDATE & MOVEMENT PHYSICS
+       * =======================================================================
+       */
+      update(dt) {
+        if (this.state !== 'PLAYING') return;
+        this.globalTime += dt;
+
+        // Decay heatmap & highlights
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            this.heatmap[r][c] *= 0.996;
+          }
+        }
+        this.mutatedHighlights.forEach((h) => (h.alpha -= dt * 0.55));
+        this.mutatedHighlights = this.mutatedHighlights.filter((h) => h.alpha > 0);
+
+        // Update particles & floating texts
+        this.particles.forEach((p) => {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+        });
+        this.particles = this.particles.filter((p) => p.life > 0);
+
+        this.floatingTexts.forEach((ft) => {
+          ft.y -= dt * 0.8;
+          ft.life -= dt;
+        });
+        this.floatingTexts = this.floatingTexts.filter((ft) => ft.life > 0);
+
+        // Handle Time-Rewind State
+        if (this.rewindHeld && this.history.length > 5 && this.chronoEnergy > 4) {
+          this.isRewinding = true;
+          this.aiStatusText.textContent = '⏳ TEMPORAL REWIND ACTIVE';
+          this.aiStatusText.style.color = '#00e5ff';
+
+          // Rewind 2 frames per tick for snappy tactile feedback
+          for (let step = 0; step < 2 && this.history.length > 0; step++) {
+            const snap = this.history.pop();
+            this.rewindBuffer.push(snap);
+            this.player.x = snap.x;
+            this.player.y = snap.y;
+            this.player.dir = snap.dir;
+          }
+
+          this.chronoEnergy = Math.max(0, this.chronoEnergy - dt * 28);
+          if (Math.random() < 0.35) this.sound.rewindTick();
+          if (this.chronoEnergy <= 1 || this.history.length <= 5) {
+            this.releaseRewind();
+          }
+          this.updateHUD();
+          return; // World freezes while player rewinds personal timeline!
+        } else if (this.isRewinding) {
+          this.releaseRewind();
+        }
+
+        // Recharge Chrono Energy passively
+        this.chronoEnergy = Math.min(100, this.chronoEnergy + dt * 6.5);
+
+        // Maze Mutation Countdown
+        this.mutationTimer -= dt;
+        if (this.mutationTimer <= 0) {
+          this.mutationTimer = MUTATION_INTERVAL;
+          this.mutateMaze();
+        }
+
+        // Frightened Timer
+        if (this.frightenedTimer > 0) {
+          this.frightenedTimer = Math.max(0, this.frightenedTimer - dt);
+          this.aiStatusText.textContent = `⚡ OVERCHARGE: ${this.frightenedTimer.toFixed(1)}s`;
+          this.aiStatusText.style.color = '#ffca28';
+        } else {
+          this.aiStatusText.textContent = this.echo
+            ? '👥 ECHO DECOY ACTIVE'
+            : '🧠 AI: FLANKING ACTIVE';
+          this.aiStatusText.style.color = this.echo ? '#00e676' : '#00e5ff';
+        }
+
+        // Move Player & Record Timeline
+        this.movePlayer(dt);
+        this.history.push({
+          x: this.player.x,
+          y: this.player.y,
+          dir: this.player.dir
+        });
+        if (this.history.length > MAX_HISTORY_FRAMES) {
+          this.history.shift();
+        }
+
+        // Update Temporal Echo Clone
+        if (this.echo) {
+          this.echo.index++;
+          this.echo.mouthPhase += dt * 14;
+          if (this.echo.index >= this.echo.path.length) {
+            this.spawnParticles(this.echo.x, this.echo.y, '#00e5ff', 14);
+            this.echo = null;
+          } else {
+            const frame = this.echo.path[this.echo.index];
+            this.echo.x = frame.x;
+            this.echo.y = frame.y;
+            this.echo.dir = frame.dir;
+            this.checkCollectibles(this.echo.x, this.echo.y, true);
+          }
+        }
+
+        // Move Ghosts & Check Collisions
+        this.updateGhosts(dt);
+        this.checkWinCondition();
+        this.updateHUD();
+      }
+
+      canMoveInDir(x, y, dirName) {
+        if (!dirName || dirName === 'NONE') return false;
+        const d = DIRS[dirName];
+        const r = Math.floor(y);
+        const c = Math.floor(x);
+        const nr = r + d.y;
+        const nc = (c + d.x + GRID_SIZE) % GRID_SIZE;
+        if (nr < 0 || nr >= GRID_SIZE) return false;
+        // Block player from entering ghost house door
+        if (nr === 8 && nc === 10) return false;
+        return this.grid[nr][nc] !== 1;
+      }
+
+      movePlayer(dt) {
+        const p = this.player;
+        const tileC = Math.floor(p.x);
+        const tileR = Math.floor(p.y);
+        const centerX = tileC + 0.5;
+        const centerY = tileR + 0.5;
+
+        // Buffered corner turn check
+        if (p.nextDir !== 'NONE' && p.nextDir !== p.dir) {
+          if (this.canMoveInDir(centerX, centerY, p.nextDir)) {
+            const distToCenter = Math.hypot(p.x - centerX, p.y - centerY);
+            if (distToCenter < 0.36) {
+              p.x = centerX;
+              p.y = centerY;
+              p.dir = p.nextDir;
+            }
+          }
+        }
+
+        if (p.dir !== 'NONE') {
+          const d = DIRS[p.dir];
+          const nextX = p.x + d.x * p.speed * dt;
+          const nextY = p.y + d.y * p.speed * dt;
+
+          // Check wall collision ahead of tile center
+          if (!this.canMoveInDir(centerX, centerY, p.dir)) {
+            if (d.x > 0 && nextX > centerX) p.x = centerX;
+            else if (d.x < 0 && nextX < centerX) p.x = centerX;
+            else p.x = nextX;
+
+            if (d.y > 0 && nextY > centerY) p.y = centerY;
+            else if (d.y < 0 && nextY < centerY) p.y = centerY;
+            else p.y = nextY;
+          } else {
+            p.x = nextX;
+            p.y = nextY;
+            p.mouthPhase += dt * 14;
+          }
+
+          // Horizontal Warp Tunnel
+          if (p.x < 0) p.x += GRID_SIZE;
+          if (p.x >= GRID_SIZE) p.x -= GRID_SIZE;
+        }
+
+        // Update AI spatial heatmap
+        const curR = Math.floor(p.y);
+        const curC = Math.floor(p.x);
+        if (curR >= 0 && curR < GRID_SIZE && curC >= 0 && curC < GRID_SIZE) {
+          this.heatmap[curR][curC] = Math.min(10, this.heatmap[curR][curC] + dt * 3.5);
+        }
+
+        this.checkCollectibles(p.x, p.y, false);
+      }
+
+      checkCollectibles(x, y, isEcho) {
+        const r = Math.floor(y);
+        const c = Math.floor(x);
+        if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return;
+
+        const tile = this.grid[r][c];
+        if (tile === 2) {
+          this.grid[r][c] = 0;
+          const pts = isEcho ? 25 : 10;
+          this.score += pts;
+          this.chronoEnergy = Math.min(100, this.chronoEnergy + (isEcho ? 4 : 2.5));
+          this.sound.chomp(isEcho);
+          if (isEcho) {
+            this.spawnParticles(c + 0.5, r + 0.5, '#00e5ff', 6);
+            this.addFloatingText(c + 0.5, r + 0.2, '+25 ECHO', '#00e5ff');
+          }
+        } else if (tile === 3) {
+          this.grid[r][c] = 0;
+          this.score += 50;
+          this.frightenedTimer = 7.5;
+          this.ghostCombo = 0;
+          this.chronoEnergy = 100;
+          this.sound.powerUp();
+          this.spawnParticles(c + 0.5, r + 0.5, '#ffca28', 18);
+          this.addFloatingText(c + 0.5, r + 0.2, 'CHRONO SURGE!', '#ffca28');
+        }
+      }
+
+      updateGhosts(dt) {
+        for (const g of this.ghosts) {
+          if (g.stunTimer > 0) {
+            g.stunTimer -= dt;
+            continue;
+          }
+
+          if (g.inHouse && g.releaseDelay > 0) {
+            g.releaseDelay -= dt;
+            continue;
+          }
+
+          const speed = this.frightenedTimer > 0 ? g.speed * 0.62 : g.speed;
+          const d = DIRS[g.dir];
+          const prevC = Math.floor(g.x);
+          const prevR = Math.floor(g.y);
+          const centerX = prevC + 0.5;
+          const centerY = prevR + 0.5;
+
+          const nextX = g.x + d.x * speed * dt;
+          const nextY = g.y + d.y * speed * dt;
+
+          // Detect crossing tile center to evaluate intersection AI
+          const crossedX = (d.x > 0 && g.x < centerX && nextX >= centerX) ||
+                           (d.x < 0 && g.x > centerX && nextX <= centerX);
+          const crossedY = (d.y > 0 && g.y < centerY && nextY >= centerY) ||
+                           (d.y < 0 && g.y > centerY && nextY <= centerY);
+
+          if (crossedX || crossedY || (d.x === 0 && d.y === 0)) {
+            g.x = centerX;
+            g.y = centerY;
+            g.dir = this.chooseGhostDirection(g);
+          } else {
+            g.x = nextX;
+            g.y = nextY;
+          }
+
+          if (g.x < 0) g.x += GRID_SIZE;
+          if (g.x >= GRID_SIZE) g.x -= GRID_SIZE;
+
+          // Check collision with Temporal Echo (Echo sacrifices itself to stun Ghost!)
+          if (this.echo && Math.hypot(g.x - this.echo.x, g.y - this.echo.y) < 0.68) {
+            g.stunTimer = 3.0;
+            this.score += 150;
+            this.sound.eatGhost();
+            this.spawnParticles(this.echo.x, this.echo.y, '#00e5ff', 24);
+            this.addFloatingText(g.x, g.y - 0.4, 'ECHO PARRY! +150', '#00e5ff');
+            this.echo = null;
+          }
+
+          // Check collision with Player
+          if (Math.hypot(g.x - this.player.x, g.y - this.player.y) < 0.65) {
+            if (this.frightenedTimer > 0) {
+              this.ghostCombo++;
+              const bonus = 200 * Math.pow(2, this.ghostCombo - 1);
+              this.score += bonus;
+              this.sound.eatGhost();
+              this.spawnParticles(g.x, g.y, g.color, 22);
+              this.addFloatingText(g.x, g.y - 0.4, `+${bonus}`, '#ffca28');
+              // Send ghost back to house
+              g.x = 10.5;
+              g.y = 9.5;
+              g.dir = 'UP';
+              g.inHouse = true;
+              g.releaseDelay = 2.0;
+            } else {
+              this.handlePlayerHit();
+              return;
+            }
+          }
+        }
+      }
+
+      handlePlayerHit() {
+        this.lives--;
+        this.sound.loseLife();
+        this.spawnParticles(this.player.x, this.player.y, '#ff3b5c', 28);
+        this.updateHUD();
+
+        if (this.lives <= 0) {
+          this.state = 'GAMEOVER';
+          this.overlayTitle.textContent = 'TIMELINE COLLAPSED';
+          this.overlayTitle.style.color = '#ff3b5c';
+          this.overlayDesc.innerHTML = `Final Score: <strong style="color:#00e676">${this.score}</strong> • Reached Stage <strong style="color:#00e5ff">${this.level}</strong>.<br>Tip: Hold <strong>SPACE</strong> right before getting cornered to rewind and decoy ghosts!`;
+          this.startBtn.textContent = 'REBOOT TIMELINE';
+          this.overlay.classList.remove('hidden');
+        } else {
+          this.resetEntities();
+        }
+      }
+
+      checkWinCondition() {
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            if (this.grid[r][c] === 2 || this.grid[r][c] === 3) return;
+          }
+        }
+        // Stage Cleared!
+        this.level++;
+        this.score += 500;
+        this.sound.stageClear();
+        this.resetLevel(true);
+        this.addFloatingText(10.5, 10.5, `STAGE ${this.level}!`, '#00e676');
+      }
+
+      spawnParticles(gx, gy, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const spd = 1.2 + Math.random() * 4.2;
+          this.particles.push({
+            x: gx,
+            y: gy,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            color,
+            life: 0.35 + Math.random() * 0.35,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      addFloatingText(gx, gy, text, color) {
+        this.floatingTexts.push({ x: gx, y: gy, text, color, life: 0.95 });
+      }
+
+      updateHUD() {
+        this.scoreEl.textContent = String(this.score).padStart(4, '0');
+        this.levelEl.textContent = this.level;
+        this.livesEl.textContent = '♥'.repeat(Math.max(0, this.lives));
+
+        const cPct = Math.round(this.chronoEnergy);
+        this.chronoBar.style.width = `${cPct}%`;
+        this.chronoText.textContent = `${cPct}%`;
+
+        const mPct = Math.max(0, (this.mutationTimer / MUTATION_INTERVAL) * 100);
+        this.mazeBar.style.width = `${mPct}%`;
+        this.mazeTimerText.textContent = `${Math.max(0, this.mutationTimer).toFixed(1)}s`;
+      }
+
+      /**
+       * =======================================================================
+       * 8. RENDERING PIPELINE (HTML5 CANVAS)
+       * =======================================================================
+       */
+      render() {
+        const ctx = this.ctx;
+        ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+        // Subtle Cyberpunk Grid Background
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.035)';
+        ctx.lineWidth = 1;
+        for (let i = 0; i <= GRID_SIZE; i++) {
+          ctx.beginPath();
+          ctx.moveTo(i * TILE_PX, 0);
+          ctx.lineTo(i * TILE_PX, this.canvas.height);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, i * TILE_PX);
+          ctx.lineTo(this.canvas.width, i * TILE_PX);
+          ctx.stroke();
+        }
+
+        // Draw Maze Walls, Pellets & Power Cores
+        for (let r = 0; r < GRID_SIZE; r++) {
+          for (let c = 0; c < GRID_SIZE; c++) {
+            const val = this.grid[r][c];
+            const px = c * TILE_PX;
+            const py = r * TILE_PX;
+
+            if (val === 1) {
+              ctx.fillStyle = '#111c2b';
+              ctx.strokeStyle = '#00b0ff';
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.roundRect(px + 2, py + 2, TILE_PX - 4, TILE_PX - 4, 5);
+              ctx.fill();
+              ctx.stroke();
+            } else if (val === 2) {
+              ctx.fillStyle = '#a7ffeb';
+              ctx.beginPath();
+              ctx.arc(px + TILE_PX / 2, py + TILE_PX / 2, 2.7, 0, Math.PI * 2);
+              ctx.fill();
+            } else if (val === 3) {
+              const pulse = 5.5 + Math.sin(this.globalTime * 7) * 1.8;
+              ctx.save();
+              ctx.shadowColor = '#ffca28';
+              ctx.shadowBlur = 12;
+              ctx.fillStyle = '#ffca28';
+              ctx.beginPath();
+              ctx.arc(px + TILE_PX / 2, py + TILE_PX / 2, pulse, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
+          }
+        }
+
+        // Ghost House Energy Gate
+        ctx.strokeStyle = '#ff3b5c';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(10 * TILE_PX + 3, 8 * TILE_PX + TILE_PX / 2);
+        ctx.lineTo(11 * TILE_PX - 3, 8 * TILE_PX + TILE_PX / 2);
+        ctx.stroke();
+
+        // Mutation Highlights
+        for (const h of this.mutatedHighlights) {
+          ctx.fillStyle =
+            h.type === 'OPEN'
+              ? `rgba(0, 230, 118, ${h.alpha * 0.45})`
+              : `rgba(0, 229, 255, ${h.alpha * 0.55})`;
+          ctx.fillRect(h.c * TILE_PX, h.r * TILE_PX, TILE_PX, TILE_PX);
+        }
+
+        // Draw Temporal Ribbon Trail (last 45 frames)
+        if (this.history.length > 2) {
+          const startIdx = Math.max(0, this.history.length - 45);
+          ctx.beginPath();
+          for (let i = startIdx; i < this.history.length; i++) {
+            const pt = this.history[i];
+            if (i === startIdx) ctx.moveTo(pt.x * TILE_PX, pt.y * TILE_PX);
+            else ctx.lineTo(pt.x * TILE_PX, pt.y * TILE_PX);
+          }
+          ctx.strokeStyle = this.isRewinding
+            ? 'rgba(0, 229, 255, 0.7)'
+            : 'rgba(0, 230, 118, 0.16)';
+          ctx.lineWidth = this.isRewinding ? 4 : 2.5;
+          ctx.stroke();
+        }
+
+        // Draw Temporal Echo Clone (Holographic Cyan)
+        if (this.echo) {
+          this.drawPacEntity(
+            this.echo.x,
+            this.echo.y,
+            this.echo.dir,
+            this.echo.mouthPhase,
+            '#00e5ff',
+            true
+          );
+        }
+
+        // Draw Player
+        this.drawPacEntity(
+          this.player.x,
+          this.player.y,
+          this.player.dir,
+          this.player.mouthPhase,
+          this.isRewinding ? '#00e5ff' : '#00e676',
+          false
+        );
+
+        // Draw Ghosts
+        for (const g of this.ghosts) {
+          this.drawGhost(g);
+        }
+
+        // Draw Particles
+        for (const p of this.particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x * TILE_PX, p.y * TILE_PX, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        // Draw Floating Texts
+        ctx.font = 'bold 11px Fira Code, monospace';
+        ctx.textAlign = 'center';
+        for (const ft of this.floatingTexts) {
+          ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x * TILE_PX, ft.y * TILE_PX);
+        }
+        ctx.globalAlpha = 1;
+
+        // Rewind Scanline FX
+        if (this.isRewinding) {
+          ctx.fillStyle = 'rgba(0, 229, 255, 0.08)';
+          ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+        }
+      }
+
+      drawPacEntity(gx, gy, dirName, phase, color, isEcho) {
+        const ctx = this.ctx;
+        const cx = gx * TILE_PX;
+        const cy = gy * TILE_PX;
+        const radius = TILE_PX * 0.42;
+
+        const angleMap = {
+          RIGHT: 0,
+          DOWN: Math.PI / 2,
+          LEFT: Math.PI,
+          UP: -Math.PI / 2,
+          NONE: 0
+        };
+        const rot = angleMap[dirName] || 0;
+        const mouth = 0.12 + Math.abs(Math.sin(phase)) * 0.26;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.shadowColor = color;
+        ctx.shadowBlur = isEcho ? 16 : 12;
+        ctx.globalAlpha = isEcho ? 0.78 : 1.0;
+
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, mouth * Math.PI, (2 - mouth) * Math.PI);
+        ctx.closePath();
+        ctx.fill();
+
+        if (isEcho) {
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      drawGhost(g) {
+        const ctx = this.ctx;
+        const cx = g.x * TILE_PX;
+        const cy = g.y * TILE_PX;
+        const r = TILE_PX * 0.42;
+
+        const bodyColor =
+          g.stunTimer > 0
+            ? '#546e7a'
+            : this.frightenedTimer > 0
+            ? this.frightenedTimer < 2 && Math.floor(this.globalTime * 10) % 2 === 0
+              ? '#ffffff'
+              : '#2979ff'
+            : g.color;
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.shadowColor = bodyColor;
+        ctx.shadowBlur = 10;
+        ctx.fillStyle = bodyColor;
+
+        // Dome + Wavy Skirt
+        ctx.beginPath();
+        ctx.arc(0, -2, r, Math.PI, 0, false);
+        ctx.lineTo(r, r - 2);
+        ctx.lineTo(r * 0.33, r - 6);
+        ctx.lineTo(0, r - 2);
+        ctx.lineTo(-r * 0.33, r - 6);
+        ctx.lineTo(-r, r - 2);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eyes
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-4, -3, 3.1, 0, Math.PI * 2);
+        ctx.arc(4, -3, 3.1, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#070a0f';
+        const d = DIRS[g.dir] || DIRS.NONE;
+        ctx.beginPath();
+        ctx.arc(-4 + d.x * 1.4, -3 + d.y * 1.4, 1.6, 0, Math.PI * 2);
+        ctx.arc(4 + d.x * 1.4, -3 + d.y * 1.4, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      loop(now) {
+        const dt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
+        this.lastFrameTime = now;
+
+        this.update(dt);
+        this.render();
+        requestAnimationFrame((t) => this.loop(t));
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      new ChronoPacGame();
+    });
+  </script>
+</body>
+</html>

@@ -1,124 +1,97 @@
 <div align="center">
 
-<img src="https://capsule-render.vercel.app/api?type=blur&color=0:0d1117,50:13232c,100:0d3b3e&height=210&section=header&text=Omar%20Ridhwan%20Navid&fontSize=46&fontColor=f0f6fc&fontAlignY=40&animation=fadeIn&desc=Software%20Engineering%20%E2%80%A2%20Procedural%203D%20%E2%80%A2%20Endurance%20Athlete&descSize=16&descAlignY=63&descColor=10b981" alt="Omar Ridhwan Navid Header" width="100%" />
+<!-- Animated Header Wave -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:0D1117,50:00C853,100:00E5FF&height=210&section=header&text=Navid%20Omar&fontSize=52&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Web%20Developer%20%7C%20Browser%20Game%20Builder%20%7C%20Systems%20Thinker&descAlignY=60&descSize=17" width="100%" alt="Navid Omar Header" />
 
-<a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=500&size=18&duration=3000&pause=1000&color=10B981&center=true&vCenter=true&width=680&height=45&lines=IT+Student+%40+Politeknik+Caltex+Riau+(PCR);Full-Stack+Web+Dev+%26+Procedural+3D+Scripting;Chasing+a+Sub-2%3A00+Half-Marathon+%F0%9F%8F%83%E2%80%8D%E2%99%82%EF%B8%8F" alt="Typing SVG" />
+<!-- Animated Typing Intro -->
+<a href="https://github.com/NavidOmar-437">
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=20&duration=2800&pause=900&color=00E676&center=true&vCenter=true&multiline=true&repeat=true&width=740&height=72&lines=Crafting+lightweight+web+apps+%26+canvas+game+engines;Exploring+algorithms%2C+adaptive+AI+%26+clean+architecture" alt="Typing SVG" />
 </a>
+
+<br/>
+
+<!-- Animated Activity & Profile Badges -->
+<img src="https://komarev.com/ghpvc/?username=NavidOmar-437&label=PROFILE+VIEWS&color=00C853&style=for-the-badge" alt="Profile Views" />
+<a href="https://github.com/NavidOmar-437?tab=repositories">
+  <img src="https://img.shields.io/badge/FOCUS-FULL--STACK_%26_GAME_DEV-0D1117?style=for-the-badge&logo=github&logoColor=00E676" alt="Focus" />
+</a>
+
+</div>
+
+<img src="https://capsule-render.vercel.app/api?type=rect&color=0:0D1117,50:00E676,100:0D1117&height=2" width="100%" alt="Divider" />
+
+### ⚡ About Me
+
+- 🔭 Sedang mengembangkan aplikasi web interaktif ringan dan **HTML5 Canvas game engine** berbasis algoritma adaptif.
+- 🧠 Tertarik pada **Artificial Intelligence perilaku (Behavior Trees & Q-Learning)**, struktur data, arsitektur database, dan pengembangan sistem web modern.
+- 🛠️ Mengutamakan performa tinggi, antarmuka bersih, dan kode modular tanpa ketergantungan framework yang berlebihan.
+
+---
+
+### 🕹️ Featured Innovation — **CHRONO-PAC** (Next-Gen Pac-Man Engine)
+
+> **Konsep Utama:** Rekonstruksi game klasik *Pac-Man* di atas **HTML5 Canvas & Vanilla JavaScript** dengan tiga mekanik teknis yang jarang diterapkan pada game arcade web:
+
+1. **⏳ Temporal Echo Rewind (Time-Clone Co-op)**
+   - Pemain dapat memundurkan waktu (*time-rewind*) hingga **5 detik** ke belakang.
+   - Jalur gerakan dari *timeline* sebelumnya otomatis muncul sebagai **Temporal Echo** (bayangan otonom) yang terus mengecoh musuh dan mengumpulkan *pellet* secara bersamaan dengan pemain di masa kini.
+2. **🧬 Self-Mutating Procedural Maze**
+   - Alih-alih peta statis, dinding labirin bermutasi setiap **15 detik** menggunakan aturan *cellular automata* yang divalidasi secara *real-time* dengan algoritma **BFS (Breadth-First Search)** agar jalur keluar tidak pernah buntu.
+3. **🧠 Adaptive Flanking Ghost AI**
+   - Mengganti pola *chase/scatter* konvensional dengan **Behavior Tree & lightweight Q-Learning** sehingga musuh mempelajari rute pelarian favorit pemain dan berkoordinasi melakukan penyergapan.
+4. **🔊 Zero-Asset Web Audio Synthesizer**
+   - Seluruh efek suara retro dan *synthwave bassline* dihasilkan secara prosedural menggunakan **Web Audio API** tanpa memuat satu pun file audio eksternal.
 
 <p>
-  <img src="https://img.shields.io/badge/PCR-Informatics_Engineering-161b22?style=for-the-badge&logo=academia&logoColor=10b981" alt="University" />
-  <img src="https://img.shields.io/badge/Focus-Web_%E2%80%A2_3D_%E2%80%A2_AI-161b22?style=for-the-badge&logo=sparkles&logoColor=38bdf8" alt="Focus" />
-  <img src="https://img.shields.io/badge/Riau-Indonesia_%F0%9F%87%AE%F0%9F%87%A9-161b22?style=for-the-badge&logo=googlemaps&logoColor=f59e0b" alt="Location" />
+  <img src="https://img.shields.io/badge/HTML5_Canvas-E34F26?style=flat-square&logo=html5&logoColor=white" alt="HTML5 Canvas" />
+  <img src="https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=flat-square&logo=javascript&logoColor=black" alt="Vanilla JS" />
+  <img src="https://img.shields.io/badge/BFS_%26_Q--Learning_AI-00C853?style=flat-square&logo=probot&logoColor=white" alt="AI" />
+  <img src="https://img.shields.io/badge/Web_Audio_API-00E5FF?style=flat-square&logo=waveform&logoColor=black" alt="Web Audio" />
 </p>
 
+---
+
+### 🚀 Other Selected Works
+
+- **🏝️ Mini Virtual World: The Lost Island** — *2D Top-Down Pixel Art Browser RPG* lengkap dengan eksplorasi 6 zona peta, dialog NPC dinamis, sistem *quest*, inventaris, dan *XP leveling* menggunakan HTML5 Canvas, Vanilla JS, dan Google Apps Script.
+- **💎 Glassmorphism Finance & Productivity Suite** — Aplikasi web *serverless* bergaya *Apple Glassmorphism* dengan keamanan **PIN lock screen**, pelacak target finansial, *Kanban board*, dan *habit streak tracker*.
+- **⚙️ Infix-to-Prefix Expression Engine** — Mesin konversi dan validasi ekspresi matematis berbasis struktur data **Stack** dan hierarki presedensi operator dalam bahasa Java.
+
+---
+
+### 🛠️ Tech Stack
+
+<div align="center">
+  <a href="https://skillicons.dev">
+    <img src="https://skillicons.dev/icons?i=html,css,js,php,laravel,java,py,mysql,linux,git,github,blender&perline=6" alt="Tech Stack Icons" />
+  </a>
 </div>
 
 ---
 
-### `01` // System Telemetry
-
-```yaml
-developer:
-  name: Omar Ridhwan Navid
-  base: Pekanbaru, Riau — Politeknik Caltex Riau (PCR)
-  philosophy: "Turning algorithms and creative logic into seamless digital experiences."
-
-focus_areas:
-  - Full-Stack Web Architecture & E-Commerce Logic
-  - Procedural 3D Environment Generation (Blender bpy)
-  - Data Structures, Linear Algebra & AI-Assisted Workflows
-
-endurance_log:
-  primary_target: Sub-2:00 Half-Marathon (52-Week Block)
-  cross_training: [Road Cycling 🚴‍♂️, Lap Swimming 🏊‍♂️, Calisthenics 🏋️‍♂️]
-```
-
----
-
-### `02` // Active Workspace
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h4>💻 Engineering & Academic Lab</h4>
-      <ul>
-        <li><b>E-Commerce Platform:</b> Building <i>26 Store Pekanbaru</i> — handling sneaker drop mechanics, clearance logic, checkout flows, and inventory systems.</li>
-        <li><b>Procedural 3D (<code>bpy</code>):</b> Scripting low-poly urban parks, jogging tracks, basketball courts, and calisthenics rigs in Blender 3.6.</li>
-        <li><b>Core Computer Science:</b> Deep-diving into Java Data Structures, Framework Programming, HCI, and Gauss-Jordan matrix proofs.</li>
-        <li><b>Systems & AI:</b> Developing class financial ledger verification tools and prompt-engineered dev workflows.</li>
-      </ul>
-    </td>
-    <td width="50%" valign="top">
-      <h4>⚡ Road to Sub-2:00 & Roadmap</h4>
-      <ul>
-        <li><b>🏃‍♂️ Half-Marathon Prep:</b> Executing a structured 52-week aerobic base and tempo progression toward a sub-2-hour finish.</li>
-        <li><b>🚴‍♂️ Endurance Cross-Training:</b> Balancing road cycling and swimming sessions to build cardiovascular efficiency without joint overload.</li>
-        <li><b>🏋️‍♂️ Strength Foundation:</b> Consistent weekly push/pull hypertrophy and bodyweight conditioning.</li>
-        <li><b>🚀 Next Shipping Milestone:</b> Polishing automated checkout & clearance edge-cases alongside modular 3D asset generators.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
-
----
-
-### `03` // Tech Stack
-
-| Layer | Technologies |
-| :--- | :--- |
-| **Languages** | ![Java](https://img.shields.io/badge/Java-161b22?style=for-the-badge&logo=openjdk&logoColor=f89820) ![Python](https://img.shields.io/badge/Python-161b22?style=for-the-badge&logo=python&logoColor=3776ab) ![PHP](https://img.shields.io/badge/PHP-161b22?style=for-the-badge&logo=php&logoColor=777bb4) ![JavaScript](https://img.shields.io/badge/JavaScript-161b22?style=for-the-badge&logo=javascript&logoColor=f7df1e) |
-| **Web & Frameworks** | ![Laravel](https://img.shields.io/badge/Laravel-161b22?style=for-the-badge&logo=laravel&logoColor=ff2d20) ![HTML5](https://img.shields.io/badge/HTML5-161b22?style=for-the-badge&logo=html5&logoColor=e34f26) ![CSS3](https://img.shields.io/badge/CSS3-161b22?style=for-the-badge&logo=css3&logoColor=1572b6) |
-| **3D & Tooling** | ![Blender](https://img.shields.io/badge/Blender_3.6_(bpy)-161b22?style=for-the-badge&logo=blender&logoColor=e87d0d) ![Git](https://img.shields.io/badge/Git-161b22?style=for-the-badge&logo=git&logoColor=f05032) ![GitHub](https://img.shields.io/badge/GitHub-161b22?style=for-the-badge&logo=github&logoColor=f0f6fc) |
-
----
-
-### `04` // Build Loop
-
-```mermaid
-flowchart LR
-    A([📐 Math & CS Theory]) --> B[⚙️ Web & Ledger Systems]
-    A --> C[🧊 Procedural 3D bpy]
-    A --> D[🤖 AI Workflows]
-    B --> E([🚀 Ship & Benchmark])
-    C --> E
-    D --> E
-
-    style A fill:#161b22,stroke:#10b981,stroke-width:2px,color:#f0f6fc
-    style B fill:#0d1117,stroke:#38bdf8,stroke-width:1.5px,color:#f0f6fc
-    style C fill:#0d1117,stroke:#38bdf8,stroke-width:1.5px,color:#f0f6fc
-    style D fill:#0d1117,stroke:#38bdf8,stroke-width:1.5px,color:#f0f6fc
-    style E fill:#161b22,stroke:#f59e0b,stroke-width:2px,color:#f0f6fc
-```
-
----
-
-### `05` // Live Telemetry & Activity
+### 🐍 Live Contribution Activity
 
 <div align="center">
-
-<img src="./assets/running-track.svg?v=2" alt="Animated runner on a track heading for a sub-2:00 half-marathon" width="100%" />
-<br/><br/>
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/pacman-contribution-graph-dark.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/pacman-contribution-graph.svg" />
-  <img alt="Pac-Man contribution graph animation" src="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/pacman-contribution-graph-dark.svg" width="100%" />
-</picture>
-
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/github-contribution-grid-snake-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/github-contribution-grid-snake.svg" />
+    <img alt="github-snake" src="https://raw.githubusercontent.com/NavidOmar-437/NavidOmar-437/output/github-contribution-grid-snake-dark.svg" width="100%" />
+  </picture>
 </div>
 
 ---
 
 <div align="center">
 
-**Let's collaborate on web systems, procedural 3D, or endurance training.**
+<!-- Animated Social Links -->
+<a href="https://github.com/NavidOmar-437">
+  <img src="https://img.shields.io/badge/GitHub-NavidOmar--437-0D1117?style=for-the-badge&logo=github&logoColor=00E676" alt="GitHub" />
+</a>
+<a href="mailto:navidomar@example.com">
+  <img src="https://img.shields.io/badge/Let's_Collaborate-Contact_Me-00C853?style=for-the-badge&logo=gmail&logoColor=white" alt="Email" />
+</a>
 
-<a href="mailto:omarridhwan437@gmail.com">
-  <img src="https://img.shields.io/badge/Email-omarridhwan437%40gmail.com-161b22?style=for-the-badge&logo=gmail&logoColor=ea4335" alt="Email" />
-</a>
-<a href="https://linkedin.com/in/OmarRidhwanNavid">
-  <img src="https://img.shields.io/badge/LinkedIn-Omar_Ridhwan_Navid-161b22?style=for-the-badge&logo=linkedin&logoColor=0a66c2" alt="LinkedIn" />
-</a>
+<!-- Animated Footer Wave -->
+<img src="https://capsule-render.vercel.app/api?type=waving&color=0:00E5FF,50:00C853,100:0D1117&height=120&section=footer&animation=twinkling" width="100%" alt="Footer Wave" />
 
 </div>
